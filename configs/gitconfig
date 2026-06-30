@@ -1,0 +1,14 @@
+[user]
+    name = Omar Vilera
+    email = omar.vilera@mend.me
+
+[core]
+    editor = vim
+    pager = delta
+
+[delta]
+    navigate = true
+    side-by-side = true
+
+[init]
+    defaultBranch = main

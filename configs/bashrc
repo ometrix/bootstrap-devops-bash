@@ -1,0 +1,38 @@
+# ================================
+# DevOps Bash Configuration
+# ================================
+
+# History
+HISTSIZE=10000
+HISTFILESIZE=20000
+HISTCONTROL=ignoreboth:erasedups
+shopt -s histappend
+
+# Better defaults
+shopt -s autocd
+shopt -s checkwinsize
+
+# Colors
+force_color_prompt=yes
+export CLICOLOR=1
+
+# PATH (Go, local, pipx)
+export PATH="$PATH:/usr/local/go/bin:$HOME/go/bin:$HOME/.local/bin"
+
+# Starship
+eval "$(starship init bash)"
+
+# Zoxide
+eval "$(zoxide init bash)"
+
+# Atuin
+eval "$(atuin init bash)"
+
+# FZF
+[ -f ~/.fzf.bash ] && source ~/.fzf.bash
+
+# Ble.sh
+[[ -f ~/.local/share/blesh/ble.sh ]] && source ~/.local/share/blesh/ble.sh
+
+# Aliases
+[ -f ~/.bash_aliases ] && source ~/.bash_aliases
