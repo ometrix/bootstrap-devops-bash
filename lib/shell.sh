@@ -134,14 +134,19 @@ install_blesh() {
 
     info "Installing Ble.sh..."
 
-    git clone --recursive \
-        https://github.com/akinomyoga/ble.sh.git \
-        "$HOME/.local/share/blesh"
+    # Build from a temp checkout and `make install` into ~/.local.
+    # NOTE: plain `make` only builds out/ble.sh inside the clone; the loadable
+    # file only lands at ~/.local/share/blesh/ble.sh after `make install`.
+    local src
+    src="$(mktemp -d)"
 
-    (
-        cd "$HOME/.local/share/blesh"
-        make
-    )
+    git clone --recursive --depth 1 \
+        https://github.com/akinomyoga/ble.sh.git \
+        "$src"
+
+    make -C "$src" install PREFIX="$HOME/.local"
+
+    rm -rf "$src"
 
     success "Ble.sh installed."
 

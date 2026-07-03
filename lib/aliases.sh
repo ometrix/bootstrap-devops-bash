@@ -12,6 +12,12 @@ install_aliases() {
 
     touch "$file"
 
+    # Idempotency: don't append duplicate alias blocks on re-run.
+    if grep -q "# Kubernetes" "$file" 2>/dev/null; then
+        success "Aliases already configured."
+        return
+    fi
+
     cat >> "$file" <<'EOF'
 
 ############################

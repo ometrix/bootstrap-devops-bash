@@ -81,6 +81,14 @@ install_shell() {
 
     local bashrc="$HOME/.bashrc"
 
+    # Idempotency: never append the block twice. Duplicate init lines stack
+    # prompt hooks on every re-run and are a classic cause of shell lag.
+    if grep -q "DevOps Bootstrap Enhancements" "$bashrc" 2>/dev/null; then
+        success "Shell enhancements already configured."
+        install_aliases
+        return
+    fi
+
     backup "$bashrc"
 
     cat >> "$bashrc" <<'EOF'
@@ -89,25 +97,30 @@ install_shell() {
 # DevOps Bootstrap Enhancements
 # ================================
 
-# Starship
-eval "$(starship init bash)"
+# Ble.sh — MUST load first (autosuggestions + syntax highlighting).
+# Load detached here; ble-attach runs at the very end of this block.
+[[ $- == *i* && -f ~/.local/share/blesh/ble.sh ]] && \
+    source ~/.local/share/blesh/ble.sh --attach=none
 
-# Zoxide
-eval "$(zoxide init bash)"
+# Starship prompt
+command -v starship >/dev/null && eval "$(starship init bash)"
 
-# Atuin
-eval "$(atuin init bash)"
+# Zoxide (smart cd)
+command -v zoxide >/dev/null && eval "$(zoxide init bash)"
+
+# Atuin (searchable history) — keep the normal Up arrow, use Ctrl-R for atuin
+command -v atuin >/dev/null && eval "$(atuin init bash --disable-up-arrow)"
 
 # FZF
 [ -f ~/.fzf.bash ] && source ~/.fzf.bash
-
-# Ble.sh
-[[ -f ~/.local/share/blesh/ble.sh ]] && source ~/.local/share/blesh/ble.sh
 
 # Better history
 HISTSIZE=10000
 HISTFILESIZE=20000
 shopt -s histappend
+
+# Ble.sh — attach LAST, after every other prompt/history hook is registered.
+[[ ${BLE_VERSION-} ]] && ble-attach
 
 EOF
 
